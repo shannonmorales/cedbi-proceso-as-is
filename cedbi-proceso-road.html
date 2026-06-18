@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CEDBI — Proceso AS-IS · Adquisición y Arrendamiento de Propiedades Públicas</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Open Sans', sans-serif;
+    background: #f0f2f5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    background: #1a2e5a;
+    padding: 14px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header-left { border-left: 4px solid #f5c518; padding-left: 14px; }
+  .header-left .org { color: #f5c518; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; }
+  .header-left .sub { color: #a8bcd8; font-size: 12px; margin-top: 2px; }
+  .header-badge { background: #c0392b; color: white; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 11px; padding: 6px 10px; border-radius: 4px; letter-spacing: 1px; }
+
+  /* TITLE SECTION */
+  .title-section {
+    padding: 32px 60px 10px;
+    background: #f0f2f5;
+  }
+  .breadcrumb { font-size: 11px; color: #888; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .main-title { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 28px; color: #1a2e5a; margin-bottom: 6px; }
+  .subtitle { font-size: 13px; color: #666; margin-bottom: 16px; }
+
+  /* LEGEND */
+  .legend {
+    display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 4px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #555; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid white; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+
+  /* ROAD CONTAINER */
+  .road-container {
+    position: relative;
+    width: 100%;
+    padding: 20px 0 40px;
+    overflow: visible;
+  }
+
+  .road-svg {
+    width: 100%;
+    display: block;
+  }
+
+  /* MODAL OVERLAY */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.55);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: white;
+    border-radius: 12px;
+    padding: 36px;
+    max-width: 520px;
+    width: 90%;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: modalIn 0.25s ease;
+  }
+  @keyframes modalIn {
+    from { transform: scale(0.92) translateY(20px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .modal-close {
+    position: absolute; top: 14px; right: 18px;
+    background: none; border: none;
+    font-size: 22px; cursor: pointer; color: #999;
+    line-height: 1;
+  }
+  .modal-close:hover { color: #333; }
+
+  .modal-step-num {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.5px;
+    color: #999; margin-bottom: 6px;
+  }
+  .modal-actor-badge {
+    display: inline-block;
+    padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+    margin-bottom: 12px;
+    color: white;
+  }
+  .modal-title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800; font-size: 22px;
+    color: #1a2e5a; margin-bottom: 12px;
+    line-height: 1.3;
+  }
+  .modal-desc {
+    font-size: 14px; color: #444;
+    line-height: 1.7; margin-bottom: 16px;
+  }
+  .modal-laws {
+    background: #f5f7fa;
+    border-radius: 8px; padding: 12px 16px;
+    font-size: 12px; color: #666;
+  }
+  .modal-laws strong { color: #1a2e5a; display: block; margin-bottom: 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+
+  .modal-exception {
+    background: #fff8e1;
+    border-left: 3px solid #f5c518;
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    font-size: 12px; color: #555;
+    margin-top: 12px; line-height: 1.6;
+  }
+  .modal-exception strong { color: #b7860a; }
+
+  /* FOOTER */
+  .footer {
+    background: #1a2e5a;
+    padding: 16px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+  }
+  .footer-left { color: #a8bcd8; font-size: 11px; }
+  .footer-center { color: #f5c518; font-size: 11px; font-weight: 600; text-align: center; }
+  .footer-right { color: #a8bcd8; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="org">AAFAF / CEDBI</div>
+    <div class="sub">Proceso AS-IS · Adquisición y Arrendamiento de Propiedades Públicas</div>
+  </div>
+  <div class="header-badge">PRITS</div>
+</div>
+
+<!-- TITLE -->
+<div class="title-section">
+  <div class="breadcrumb">AAFAF / CEDBI · PROCESO AS-IS · 2026</div>
+  <div class="main-title">Adquisición y arrendamiento de propiedades públicas</div>
+  <div class="subtitle">Flujo completo — 9 pasos · Estado actual del sistema</div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#6c7fd8;"></div> CEDBI</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#f5c518;"></div> Cliente</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#4caf8a;"></div> Junta / Resolución</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e07b54;"></div> Directora Ejecutiva</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e05a7a;"></div> Excepción</div>
+  </div>
+</div>
+
+<!-- ROAD SVG -->
+<div class="road-container">
+<svg class="road-svg" viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Road gradient for depth -->
+    <linearGradient id="roadGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#555"/>
+      <stop offset="100%" stop-color="#333"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#00000033"/>
+    </filter>
+    <filter id="pinshadow">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#00000044"/>
+    </filter>
+  </defs>
+
+  <!-- Background subtle texture -->
+  <rect width="1200" height="600" fill="#eef0f3"/>
+
+  <!-- ===================== ROAD PATH ===================== -->
+  <!-- Road shadow -->
+  <path d="
+    M 80,540
+    C 180,540 220,480 280,460
+    C 340,440 380,430 440,430
+    C 500,430 540,420 580,390
+    C 620,360 630,320 650,290
+    C 670,260 690,240 730,230
+    C 770,220 820,225 870,220
+    C 920,215 960,200 990,180
+    C 1020,160 1040,140 1080,130
+    C 1120,120 1150,125 1170,120
+  " fill="none" stroke="#00000022" stroke-width="58" stroke-linecap="round"/>
+
+  <!-- Main road -->
+  <path id="roadPath" d="
+    M 80,540
+    C 180,540 220,480 280,460
+    C 340,440 380,430 440,430
+    C 500,430 540,420 580,390
+    C 620,360 630,320 650,290
+    C 670,260 690,240 730,230
+    C 770,220 820,225 870,220
+    C 920,215 960,200 990,180
+    C 1020,160 1040,140 1080,130
+    C 1120,120 1150,125 1170,120
+  " fill="none" stroke="#3a3a3a" stroke-width="52" stroke-linecap="round"/>
+
+  <!-- Road edge lines -->
+  <path d="
+    M 80,540
+    C 180,540 220,480 280,460
+    C 340,440 380,430 440,430
+    C 500,430 540,420 580,390
+    C 620,360 630,320 650,290
+    C 670,260 690,240 730,230
+    C 770,220 820,225 870,220
+    C 920,215 960,200 990,180
+    C 1020,160 1040,140 1080,130
+    C 1120,120 1150,125 1170,120
+  " fill="none" stroke="#555" stroke-width="48" stroke-linecap="round"/>
+
+  <!-- Dashed center line -->
+  <path d="
+    M 80,540
+    C 180,540 220,480 280,460
+    C 340,440 380,430 440,430
+    C 500,430 540,420 580,390
+    C 620,360 630,320 650,290
+    C 670,260 690,240 730,230
+    C 770,220 820,225 870,220
+    C 920,215 960,200 990,180
+    C 1020,160 1040,140 1080,130
+    C 1120,120 1150,125 1170,120
+  " fill="none" stroke="white" stroke-width="2.5" stroke-dasharray="18,14" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- ===================== STOP 01 — bottom left ===================== -->
+  <!-- Pin -->
+  <g filter="url(#pinshadow)" style="cursor:pointer" onclick="openModal(1)">
+    <ellipse cx="110" cy="555" rx="12" ry="5" fill="#00000033"/>
+    <path d="M110,510 C100,510 92,518 92,528 C92,542 110,558 110,558 C110,558 128,542 128,528 C128,518 120,510 110,510Z" fill="#f5c518"/>
+    <circle cx="110" cy="528" r="7" fill="white" opacity="0.9"/>
+    <text x="110" y="532" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="9" fill="#f5c518">01</text>
+  </g>
+  <!-- Card below -->
+  <g style="cursor:pointer" onclick="openModal(1)">
+    <rect x="20" y="390" width="165" height="105" rx="8" fill="white" filter="url(#shadow)"/>
+    <text x="32" y="408" font-family="Montserrat,sans-serif" font-size="9" fill="#999" font-weight="600">Paso 01</text>
+    <rect x="32" y="413" width="52" height="14" rx="7" fill="#f5c518"/>
+    <text x="58" y="423" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8" fill="white" font-weight="700">Cliente</text>
+    <text x="32" y="442" font-family="Montserrat,sans-serif" font-size="12" fill="#1a2e5a" font-weight="800">Solicitud inicial</text>
+    <text x="32" y="456" font-family="Open Sans,sans-serif" font-size="9" fill="#666">Contacta a CEDBI por email.</text>
+    <text x="32" y="468" font-family="Open Sans,sans-serif" font-size="9" fill="#666">No existe portal formal.</text>
+    <text x="32" y="486" font-family="Open Sans,sans-serif" font-size="9" fill="#aaa">Ley 171 · Ley 235</text>
+  </g>
+
+  <!-- ===================== STOP 02 ===================== -->
+  <g filter="url(#pinshadow)" style="cursor:pointer" onclick="openModal(2)">
+    <ellipse cx="290" cy="448" rx="12" ry="5" fill="#00000033"/>
+    <path d="M290,403 C280,403 272,411 272,421 C272,435 290,451 290,451 C290,451 308,435 308,421 C308,411 300,403 290,403Z" fill="#6c7fd8"/>
+    <circle cx="290" cy="421" r="7" fill="white" opacity="0.9"/>
+    <text x="290" y="425" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="9" fill="#6c7fd8">02</text>
+  </g>
+  <!-- Card above -->
+  <g style="cursor:pointer" onclick="openModal(2)">
+    <rect x="215" y="270" width="175" height="120" rx="8" fill="white" filter="url(#shadow)"/>
+    <text x="227" y="288" font-family="Montserrat,sans-serif" font-size="9" fill="#999" font-weight="600">Paso 02</text>
+    <rect x="227" y="293" width="75" height="14" rx="7" fill="#6c7fd8"/>
+    <text x="264" y="303" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8" fill="white" font-weight="700">CEDBI / SUBI</text>
+    <text x="227" y="323" font-family="Montserrat,sans-serif" font-size="11" fill="#1a2e5a" font-weight="800">Validación de</text>
+    <text x="227" y="337" font-family="Montserrat,sans-serif" font-size="11" fill="#1a2e5a" font-weight="800">titularidad</text>
+    <text x="227" y="351" font-family="Open Sans,sans-serif" font-size="9" fill="#666">Verifica en SUBI que sea</text>
+    <text x="227" y="363" font-family="Open Sans,sans-serif" font-size="9" fill="#666">propiedad del gobierno.</text>
+    <text x="227" y="379" font-family="Open Sans,sans-serif" font-size="9" fill="#aaa">Ley 171 · Ley 235</text>
+    <!-- Exception -->
+    <rect x="227" y="384" width="150" height="0" rx="4" fill="#fff3cd" opacity="0"/>
+  </g>
+  <!-- Exception note -->
+  <g style="cursor:pointer" onclick="openModal(2)">
+    <rect x="227" y="384" width="155" height="28" rx="4" fill="#fff8e1"/>
+    <text x="235" y="395" font-family="Open Sans,sans-serif" font-size="8" fill="#b7860a" font-weight="600">↳ Si no hay titular:</text>
+    <text x="235" y="406" font-family="Open Sans,sans-serif" font-size="8" fill="#b7860a">Cert. desuso → asigna DTOP</text>
+  </g>
+  <!-- Connector line -->
+  <line x1="290" y1="395" x2="290" y2="403" stroke="#6c7fd8" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+  <!-- ===================== STOP 03 ===================== -->
+  <g filter="url(#pinshadow)" style="cursor:pointer" onclick="openModal(3)">
+    <ellipse cx="460" cy="418" rx="12" ry="5" fill="#00000033"/>
+    <path d="M460,373 C450,373 442,381 442,391 C442,405 460,421 460,421 C460,421 478,405 478,391 C478,381 470,373 460,373Z" fill="#6c7fd8"/>
+    <circle cx="460" cy="391" r="7" fill="white" opacity="0.9"/>
+    <text x="460" y="395" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="9" fill="#6c7fd8">03</text>
+  </g>
+  <!-- Card below -->
+  <g style="cursor:pointer" onclick="openModal(3)">
+    <rect x="385" y="440" width="165" height="105" rx="8" fill="white" filter="url(#shadow)"/>
+    <text x="397" y="458" font-family="Montserrat,sans-serif" font-size="9" fill="#999" font-weight="600">Paso 03</text>
+    <rect x="397" y="463" width="52" height="14" rx="7" fill="#6c7fd8"/>
+    <text x="423" y="473" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8" fill="white" font-weight="700">CEDBI</text>
+    <text x="397" y="493" font-family="Montserrat,sans-serif" font-size="12" fill="#1a2e5a" font-weight="800">Envío de requisitos</text>
+    <text x="397" y="507" font-family="Open Sans,sans-serif" font-size="9" fill="#666">Lista oficial de docs. Varía</text>
+    <text x="397" y="519" font-family="Open Sans,sans-serif" font-size="9" fill="#666">por tipo de entidad.</text>
+    <text x="397" y="536" font-family="Open Sans,sans-serif" font-size="9" fill="#aaa">Reg. 9133 · Ley 2</text>
+  </g>
+  <line x1="460" y1="440" x2="460" y2="373" stroke="#6c7fd8" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+  <!-- ===================== STOP 04 ===================== -->
+  <g filter="url(#pinshadow)" style="cursor:pointer" onclick="openModal(4)">
+    <ellipse cx="620" cy="360" rx="12" ry="5" fill="#00000033"/>
+    <path d="M620,315 C610,315 602,323 602,333 C602,347 620,363 620,363 C620,363 638,347 638,333 C638,323 630,315 620,315Z" fill="#f5c518"/>
+    <circle cx="620" cy="333" r="7" fill="white" opacity="0.9"/>
+    <text x="620" y="337" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="9" fill="#f5c518">04</text>
+  </g>
+  <!-- Card above -->
+  <g style="cursor:pointer" onclick="openModal(4)">
+    <rect x="548" y="195" width="165" height="105" rx="8" fill="white" filter="url(#shadow)"/>
+    <text x="560" y="213" font-family="Montserrat,sans-serif" font-size="9" fill="#999" font-weight="600">Paso 04</text>
+    <rect x="560" y="218" width="52" height="14" rx="7" fill="#f5c518"/>
+    <text x="586" y="228" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8" fill="white" font-weight="700">Cliente</text>
+    <text x="560" y="248" font-family="Montserrat,sans-serif" font-size="12" fill="#1a2e5a" font-weight="800">Radicación de docs</text>
+    <text x="560" y="262" font-family="Open Sans,sans-serif" font-size="9" fill="#666">Somete propuesta completa</text>
+    <text x="560" y="274" font-family="Open Sans,sans-serif" font-size="9" fill="#666">con documentación.</text>
+    <text x="560" y="291" font-family="Open Sans,sans-serif" font-size="9" fill="#aaa">Reg. 9133 · Ley 171</text>
+  </g>
+  <line x1="620" y1="300" x2="620" y2="315" stroke="#f5c518" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+  <!-- ===================== STOP 05 ===================== -->
+  <g filter="url(#pinshadow)" style="cursor:pointer" onclick="openModal(5)">
+    <ellipse cx="760" cy="220" rx="12" ry="5" fill="#00000033"/>
+    <path d="M760,175 C750,175 742,183 742,193 C742,207 760,223 760,223 C760,223 778,207 778,193 C778,183 770,175 760,175Z" fill="#6c7fd8"/>
+    <circle cx="760" cy="193" r="7" fill="white" opacity="0.9"/>
+    <text x="760" y="197" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="9" fill="#6c7fd8">05</text>
+  </g>
+  <!-- Card below -->
+  <g style="cursor:pointer" onclick="openModal(5)">
+    <rect x="685" y="240" width="175" height="105" rx="8" fill="white" filter="url(#shadow)"/>
+    <text x="697" y="258" font-family="Montserrat,sans-serif" font-size="9" fill="#999" font-weight="600">Paso 05</text>
+    <rect x="697" y="263" width="52" height="14" rx="7" fill="#6c7fd8"/>
+    <text x="723" y="273" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8" fill="white" font-weight="700">CEDBI</text>
+    <text x="697" y="293" font-family="Montserrat,sans-serif" font-size="11" fill="#1a2e5a" font-weight="800">Evaluación</text>
+    <text x="697" y="307" font-family="Montserrat,sans-serif" font-size="11" fill="#1a2e5a" font-weight="800">administrativa</text>
+    <text x="697" y="321" font-family="Open Sans,sans-serif" font-size="9" fill="#666">Revisión manual.</text>
+    <text x="697" y="333" font-family="Open Sans,sans-serif" font-size="9" fill="#666">Equipo de 8 personas.</text>
+    <text x="697" y="336" font-family="Open Sans,sans-serif" font-size="9" fill="#aaa">Ley 171 · Reg. 9133</text>
+  </g>
+  <line x1="760" y1="240" x2="760" y2="223" stroke="#6c7fd8" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+  <!-- ===================== STOP 06 ===================== -->
+  <g filter="url(#pinshadow)" style="cursor:pointer" onclick="openModal(6)">
+    <ellipse cx="900" cy="210" rx="12" ry="5" fill="#00000033"/>
+    <path d="M900,165 C890,165 882,173 882,183 C882,197 900,213 900,213 C900,213 918,197 918,183 C918,173 910,165 900,165Z" fill="#e07b54"/>
+    <circle cx="900" cy="183" r="7" fill="white" opacity="0.9"/>
+    <text x="900" y="187" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="9" fill="#e07b54">06</text>
+  </g>
+  <!-- Card above -->
+  <g style="cursor:pointer" onclick="openModal(6)">
+    <rect x="828" y="40" width="175" height="110" rx="8" fill="white" filter="url(#shadow)"/>
+    <text x="840" y="58" font-family="Montserrat,sans-serif" font-size="9" fill="#999" font-weight="600">Paso 06</text>
+    <rect x="840" y="63" width="80" height="14" rx="7" fill="#e07b54"/>
+    <text x="880" y="73" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8" fill="white" font-weight="700">Dir. Ejecutiva</text>
+    <text x="840" y="93" font-family="Montserrat,sans-serif" font-size="11" fill="#1a2e5a" font-weight="800">Memorial</text>
+    <text x="840" y="107" font-family="Montserrat,sans-serif" font-size="11" fill="#1a2e5a" font-weight="800">explicativo</text>
+    <text x="840" y="121" font-family="Open Sans,sans-serif" font-size="9" fill="#666">Sylvette Vélez prepara</text>
+    <text x="840" y="133" font-family="Open Sans,sans-serif" font-size="9" fill="#666">memorial para el comité.</text>
+    <text x="840" y="143" font-family="Open Sans,sans-serif" font-size="9" fill="#aaa">Ley 171 · Sylvette Vélez</text>
+  </g>
+  <line x1="900" y1="150" x2="900" y2="165" stroke="#e07b54" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+  <!-- ===================== STOP 07 ===================== -->
+  <g filter="url(#pinshadow)" style="cursor:pointer" onclick="openModal(7)">
+    <ellipse cx="1010" cy="168" rx="12" ry="5" fill="#00000033"/>
+    <path d="M1010,123 C1000,123 992,131 992,141 C992,155 1010,171 1010,171 C1010,171 1028,155 1028,141 C1028,131 1020,123 1010,123Z" fill="#4caf8a"/>
+    <circle cx="1010" cy="141" r="7" fill="white" opacity="0.9"/>
+    <text x="1010" y="145" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="9" fill="#4caf8a">07</text>
+  </g>
+  <!-- Card below -->
+  <g style="cursor:pointer" onclick="openModal(7)">
+    <rect x="935" y="188" width="170" height="130" rx="8" fill="white" filter="url(#shadow)"/>
+    <text x="947" y="206" font-family="Montserrat,sans-serif" font-size="9" fill="#999" font-weight="600">Paso 07</text>
+    <rect x="947" y="211" width="72" height="14" rx="7" fill="#4caf8a"/>
+    <text x="983" y="221" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8" fill="white" font-weight="700">Junta CEDBI</text>
+    <text x="947" y="241" font-family="Montserrat,sans-serif" font-size="11" fill="#1a2e5a" font-weight="800">Sesión del comité</text>
+    <text x="947" y="255" font-family="Open Sans,sans-serif" font-size="9" fill="#666">Aprueba o deniega</text>
+    <text x="947" y="267" font-family="Open Sans,sans-serif" font-size="9" fill="#666">por mayoría.</text>
+    <text x="947" y="279" font-family="Open Sans,sans-serif" font-size="9" fill="#666">Reunión mensual.</text>
+    <text x="947" y="294" font-family="Open Sans,sans-serif" font-size="9" fill="#aaa">Ley 171 · AAFAF · OOP · DDEC</text>
+    <!-- exception -->
+    <rect x="947" y="300" width="150" height="12" rx="3" fill="#fff8e1"/>
+    <text x="953" y="309" font-family="Open Sans,sans-serif" font-size="8" fill="#b7860a" font-weight="600">↳ Si deniega: notifica, cierra exp.</text>
+  </g>
+  <line x1="1010" y1="188" x2="1010" y2="171" stroke="#4caf8a" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+  <!-- ===================== STOP 08 ===================== -->
+  <g filter="url(#pinshadow)" style="cursor:pointer" onclick="openModal(8)">
+    <ellipse cx="1090" cy="128" rx="12" ry="5" fill="#00000033"/>
+    <path d="M1090,83 C1080,83 1072,91 1072,101 C1072,115 1090,131 1090,131 C1090,131 1108,115 1108,101 C1108,91 1100,83 1090,83Z" fill="#4caf8a"/>
+    <circle cx="1090" cy="101" r="7" fill="white" opacity="0.9"/>
+    <text x="1090" y="105" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="9" fill="#4caf8a">08</text>
+  </g>
+  <!-- Card above -->
+  <g style="cursor:pointer" onclick="openModal(8)">
+    <rect x="1018" y="10" width="160" height="65" rx="8" fill="white" filter="url(#shadow)"/>
+    <text x="1030" y="28" font-family="Montserrat,sans-serif" font-size="9" fill="#999" font-weight="600">Paso 08</text>
+    <rect x="1030" y="33" width="82" height="14" rx="7" fill="#4caf8a"/>
+    <text x="1071" y="43" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8" fill="white" font-weight="700">Junta · CEDBI</text>
+    <text x="1030" y="63" font-family="Montserrat,sans-serif" font-size="11" fill="#1a2e5a" font-weight="800">Resolución</text>
+    <text x="1030" y="70" font-family="Open Sans,sans-serif" font-size="8" fill="#aaa">Ley 171 · Validez 3 meses</text>
+  </g>
+  <line x1="1090" y1="83" x2="1090" y2="75" stroke="#4caf8a" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+  <!-- ===================== STOP 09 ===================== -->
+  <g filter="url(#pinshadow)" style="cursor:pointer" onclick="openModal(9)">
+    <ellipse cx="1170" cy="112" rx="12" ry="5" fill="#00000033"/>
+    <path d="M1170,67 C1160,67 1152,75 1152,85 C1152,99 1170,115 1170,115 C1170,115 1188,99 1188,85 C1188,75 1180,67 1170,67Z" fill="#6c7fd8"/>
+    <circle cx="1170" cy="85" r="7" fill="white" opacity="0.9"/>
+    <text x="1170" y="89" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="9" fill="#6c7fd8">09</text>
+  </g>
+  <!-- Card below -->
+  <g style="cursor:pointer" onclick="openModal(9)">
+    <rect x="1100" y="130" width="90" height="85" rx="8" fill="white" filter="url(#shadow)"/>
+    <text x="1112" y="148" font-family="Montserrat,sans-serif" font-size="9" fill="#999" font-weight="600">Paso 09</text>
+    <rect x="1112" y="153" width="65" height="14" rx="7" fill="#6c7fd8"/>
+    <text x="1145" y="163" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8" fill="white" font-weight="700">Todas las partes</text>
+    <text x="1112" y="183" font-family="Montserrat,sans-serif" font-size="10" fill="#1a2e5a" font-weight="800">Contrato</text>
+    <text x="1112" y="196" font-family="Montserrat,sans-serif" font-size="10" fill="#1a2e5a" font-weight="800">y cierre</text>
+    <text x="1112" y="208" font-family="Open Sans,sans-serif" font-size="8" fill="#aaa">Reg. 9133</text>
+  </g>
+  <line x1="1170" y1="130" x2="1170" y2="115" stroke="#6c7fd8" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+  <!-- Title on map -->
+  <text x="600" y="55" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="26" fill="#1a2e5a" opacity="0.12">PROCESO AS-IS</text>
+
+</svg>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalBox">
+    <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    <div class="modal-step-num" id="mStepNum"></div>
+    <span class="modal-actor-badge" id="mActorBadge"></span>
+    <div class="modal-title" id="mTitle"></div>
+    <div class="modal-desc" id="mDesc"></div>
+    <div class="modal-laws" id="mLaws"></div>
+    <div class="modal-exception" id="mException" style="display:none"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-left">Uso interno — Paoli Group · PRITS · AAFAF</div>
+  <div class="footer-center">Proyecto CEDBI / SUBI · Fase Piloto Discovery</div>
+  <div class="footer-right">01 de 03</div>
+</div>
+
+<script>
+const steps = {
+  1: {
+    num: "Paso 01",
+    actor: "Cliente",
+    actorColor: "#f5c518",
+    title: "Solicitud inicial",
+    desc: "El cliente contacta a CEDBI por email para iniciar el proceso de adquisición o arrendamiento de propiedad pública. No existe un portal formal ni un sistema de radicación en línea. La comunicación es completamente informal.",
+    laws: "Marco legal: Ley 171 · Ley 235",
+    exception: null
+  },
+  2: {
+    num: "Paso 02",
+    actor: "CEDBI / SUBI",
+    actorColor: "#6c7fd8",
+    title: "Validación de titularidad",
+    desc: "CEDBI verifica en el sistema SUBI que la propiedad solicitada sea efectivamente del gobierno. Se confirma que no esté en manos privadas ni en proceso legal.",
+    laws: "Marco legal: Ley 171 · Ley 235",
+    exception: "↳ Si no hay titular: Se emite certificación de desuso. El caso se asigna a DTOP y el proceso llega a su fin."
+  },
+  3: {
+    num: "Paso 03",
+    actor: "CEDBI",
+    actorColor: "#6c7fd8",
+    title: "Envío de requisitos",
+    desc: "CEDBI envía al cliente la lista oficial de documentos requeridos. Esta lista varía según el tipo de entidad solicitante (organización sin fines de lucro, municipio, agencia gubernamental, etc.).",
+    laws: "Marco legal: Reg. 9133 · Ley 2",
+    exception: null
+  },
+  4: {
+    num: "Paso 04",
+    actor: "Cliente",
+    actorColor: "#f5c518",
+    title: "Radicación de docs",
+    desc: "El cliente somete la propuesta completa junto con toda la documentación requerida. No existe una plataforma digital para este paso; la entrega es física o por correo electrónico.",
+    laws: "Marco legal: Reg. 9133 · Ley 171",
+    exception: null
+  },
+  5: {
+    num: "Paso 05",
+    actor: "CEDBI",
+    actorColor: "#6c7fd8",
+    title: "Evaluación administrativa",
+    desc: "El equipo administrativo de CEDBI realiza una revisión manual del expediente. El equipo está compuesto por 8 personas. No existe un sistema automatizado de seguimiento de casos.",
+    laws: "Marco legal: Ley 171 · Reg. 9133",
+    exception: null
+  },
+  6: {
+    num: "Paso 06",
+    actor: "Dir. Ejecutiva",
+    actorColor: "#e07b54",
+    title: "Memorial explicativo",
+    desc: "La Directora Ejecutiva Sylvette Vélez prepara un memorial explicativo del caso para presentar ante la Junta del Comité. Este documento resume la evaluación y la recomendación del equipo.",
+    laws: "Marco legal: Ley 171 · Informe Sylvette Vélez",
+    exception: null
+  },
+  7: {
+    num: "Paso 07",
+    actor: "Junta CEDBI",
+    actorColor: "#4caf8a",
+    title: "Sesión del comité",
+    desc: "La Junta de CEDBI se reúne mensualmente para revisar y votar los casos presentados. Aprueba o deniega por mayoría. La composición incluye representantes de OOP, AAFAF y DDEC.",
+    laws: "Marco legal: Ley 171 · AAFAF · OOP · DDEC",
+    exception: "↳ Si la Junta deniega: Se notifica al cliente y el expediente queda cerrado."
+  },
+  8: {
+    num: "Paso 08",
+    actor: "Junta · CEDBI",
+    actorColor: "#4caf8a",
+    title: "Resolución",
+    desc: "Se emite la resolución formal con los términos y condiciones del arrendamiento o adquisición. La resolución tiene una validez de 3 meses para que el cliente complete los pasos finales.",
+    laws: "Marco legal: Ley 171 · Validez: 3 meses",
+    exception: null
+  },
+  9: {
+    num: "Paso 09",
+    actor: "Todas las partes",
+    actorColor: "#6c7fd8",
+    title: "Contrato y cierre",
+    desc: "Se formaliza el acuerdo mediante contrato escrito con firma de todas las partes. El expediente se cierra y se registra en el informe anual de CEDBI.",
+    laws: "Marco legal: Reg. 9133 · Informe anual",
+    exception: null
+  }
+};
+
+function openModal(num) {
+  const s = steps[num];
+  document.getElementById('mStepNum').textContent = s.num;
+  const badge = document.getElementById('mActorBadge');
+  badge.textContent = s.actor;
+  badge.style.background = s.actorColor;
+  document.getElementById('mTitle').textContent = s.title;
+  document.getElementById('mDesc').textContent = s.desc;
+  document.getElementById('mLaws').innerHTML = '<strong>Marco Legal</strong>' + s.laws;
+  const exc = document.getElementById('mException');
+  if (s.exception) {
+    exc.style.display = 'block';
+    exc.innerHTML = '<strong>Excepción</strong><br>' + s.exception;
+  } else {
+    exc.style.display = 'none';
+  }
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) {
+    document.getElementById('modalOverlay').classList.remove('active');
+  }
+}
+function closeModalDirect() {
+  document.getElementById('modalOverlay').classList.remove('active');
+}
+</script>
+</body>
+</html>
